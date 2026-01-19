@@ -1,650 +1,165 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="tr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>English Level Assessment</title>
+    <title>SENİ SEVİYORUMMM</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Poppins', sans-serif; background: #0f172a; color: #f1f5f9; }
-        .glass { background: rgba(30, 41, 59, 0.8); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.1); }
-        .opt-btn { transition: all 0.2s; border: 1px solid rgba(255,255,255,0.05); text-align: left; padding: 1.2rem; border-radius: 1rem; background: rgba(255,255,255,0.03); width: 100%; margin-bottom: 0.75rem; }
-        .opt-btn:hover { background: rgba(99, 102, 241, 0.15); border-color: #6366f1; transform: translateX(5px); }
-        .hidden { display: none; }
+        body { background-color: #000; overflow: hidden; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .fade-in { animation: fadeIn 1.5s ease-in forwards; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        
+        /* Kalpler: z-index 100 yapılarak her şeyin (karartmanın bile) önüne alındı */
+        .heart { 
+            position: absolute; 
+            color: #ff0000; 
+            font-size: 65px; 
+            animation: fall linear infinite; 
+            z-index: 100; /* BURASI DEĞİŞTİ: En ön katmana alındı */
+            user-select: none; 
+            opacity: 1 !important; 
+            filter: drop-shadow(0 0 10px rgba(255, 0, 0, 0.8));
+        }
+        @keyframes fall { 
+            0% { transform: translateY(-15vh) rotate(0deg); } 
+            100% { transform: translateY(115vh) rotate(360deg); } 
+        }
+
+        /* Kart ve butonların z-index ayarları */
+        .glass-card { 
+            background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(15px); 
+            border: 2px solid rgba(255, 0, 0, 0.3); z-index: 20; transition: opacity 1s ease-in-out; 
+        }
+        .btn-love { background: linear-gradient(45deg, #ff0000, #990000); box-shadow: 0 0 20px rgba(255, 0, 0, 0.3); }
+        
+        #feedback { text-shadow: 0 0 40px rgba(255, 0, 0, 1); z-index: 60; color: #ff1a1a; }
+        
+        /* OF BYLDM yazısı kalplerin arkasında kalsın diye z-index 50 yapıldı */
+        .white-top-text { 
+            position: fixed; top: 15%; left: 0; right: 0; text-align: center; z-index: 50; 
+            color: #ffffff !important; font-size: 6rem; font-weight: 900; font-style: italic;
+        }
+
+        /* Son mesaj ekranı (Süre girildikten sonrası için) */
+        .final-screen {
+            color: white; text-align: center; z-index: 60;
+        }
     </style>
 </head>
-<body class="min-h-screen flex items-center justify-center p-4">
+<body class="flex items-center justify-center min-h-screen">
+    <div id="hearts-container"></div>
 
-    <div id="app" class="w-full max-w-2xl glass rounded-[2rem] p-8 shadow-2xl">
-        <div id="scr-start" class="text-center py-10">
-            <h1 class="text-4xl font-extrabold mb-4 bg-gradient-to-br from-indigo-400 to-cyan-400 bg-clip-text text-transparent">English Pro Evaluator</h1>
-            <p class="text-slate-400 mb-8">8 Seviye • 5 Kategori • 400 Soru<br>Baraj: Her kategoride 10 soruda 7 Doğru.</p>
-            <button onclick="startApp()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-12 py-4 rounded-2xl font-bold transition-all shadow-lg shadow-indigo-500/30">BAŞLA</button>
-        </div>
-
-        <div id="scr-quiz" class="hidden">
-            <div class="flex justify-between items-center mb-8 border-b border-slate-700 pb-4">
-                <div>
-                    <p id="cat-label" class="text-indigo-400 font-bold text-xs uppercase tracking-widest mb-1"></p>
-                    <h2 id="lvl-label" class="text-2xl font-black"></h2>
-                </div>
-                <div id="prog-label" class="bg-slate-900 px-4 py-2 rounded-full font-mono text-indigo-300 text-sm"></div>
+    <div id="main-card" class="glass-card p-10 rounded-[40px] shadow-2xl text-center max-w-lg w-full mx-4 relative fade-in">
+        <div id="content-container">
+            <h1 id="question-text" class="text-4xl font-bold text-white mb-10 leading-tight uppercase">BENİ ÇOK AMA ÇOK SEVİYOR MUSUNNN?</h1>
+            <div id="options-box" class="space-y-5">
+                <button onclick="handleAnswer(true)" class="btn-love w-full py-5 rounded-2xl text-white font-black text-xl tracking-wide uppercase">EVETTTTTT</button>
+                <button id="no-btn" onclick="handleAnswer(false)" class="bg-slate-900 w-full py-5 rounded-2xl text-gray-400 font-bold text-xl hover:text-white transition-all uppercase">Hayırrrr</button>
             </div>
-            <div id="q-text" class="text-xl mb-8 leading-relaxed font-medium"></div>
-            <div id="opts-box"></div>
-        </div>
-
-        <div id="scr-res" class="hidden">
-            <h2 class="text-3xl font-black mb-8 text-center text-emerald-400 tracking-tight">ANALİZ RAPORU</h2>
-            <div id="res-list" class="space-y-4 mb-10"></div>
-            <button onclick="location.reload()" class="w-full py-4 bg-slate-800 hover:bg-slate-700 rounded-2xl font-bold transition-all border border-slate-600">TESTİ SIFIRLA</button>
         </div>
     </div>
 
+    <div id="big-feedback-container" class="hidden fixed inset-0 z-40 flex flex-col items-center justify-center bg-black/70 backdrop-blur-sm text-center px-4">
+        <div id="feedback" class="text-5xl md:text-8xl font-black uppercase mb-12"></div>
+        <div id="white-feedback" class="white-top-text hidden uppercase">OF BYLDM</div>
+        <button id="next-btn" onclick="nextQuestion()" class="hidden text-2xl text-white font-bold underline hover:text-red-400 transition-colors uppercase z-50"></button>
+    </div>
+
     <script>
-        const QUESTIONS = {
-            "A1": {
-                "Vocabulary": [
-                    {q: "Which of these is a family member?", o: ["Desk", "Sister", "Park", "Pen"], c: 1},
-                    {q: "What is the opposite of 'Big'?", o: ["Small", "Tall", "Long", "Wide"], c: 0},
-                    {q: "Which one is a color?", o: ["Blue", "Sad", "Fast", "Hot"], c: 0},
-                    {q: "You wear this on your feet:", o: ["Hat", "Socks", "Ring", "Shirt"], c: 1},
-                    {q: "A person who helps sick people:", o: ["Driver", "Doctor", "Chef", "Artist"], c: 1},
-                    {q: "Which of these is a fruit?", o: ["Onion", "Apple", "Rice", "Milk"], c: 1},
-                    {q: "What is the day before Friday?", o: ["Monday", "Thursday", "Saturday", "Tuesday"], c: 1},
-                    {q: "A dog is an ____.", o: ["Object", "Animal", "Fruit", "Country"], c: 1},
-                    {q: "You cook dinner here:", o: ["Bedroom", "Bathroom", "Kitchen", "Garage"], c: 2},
-                    {q: "Which of these is a vehicle?", o: ["Bus", "Door", "Cup", "Tree"], c: 0}
-                ],
-                "Grammar": [
-                    {q: "I ____ a student.", o: ["am", "is", "are", "be"], c: 0},
-                    {q: "He ____ pizza for dinner.", o: ["like", "likes", "liking", "to like"], c: 1},
-                    {q: "They ____ playing football now.", o: ["am", "is", "are", "was"], c: 2},
-                    {q: "We ____ a movie yesterday.", o: ["watch", "watches", "watched", "watching"], c: 2},
-                    {q: "____ you speak English?", o: ["Do", "Does", "Is", "Are"], c: 0},
-                    {q: "This is ____ orange.", o: ["a", "an", "any", "some"], c: 1},
-                    {q: "There ____ a pen on the desk.", o: ["is", "are", "am", "be"], c: 0},
-                    {q: "I have ____ brother.", o: ["one", "an", "any", "two"], c: 0},
-                    {q: "She ____ to London last week.", o: ["go", "goes", "went", "going"], c: 2},
-                    {q: "This is ____ book.", o: ["my", "me", "I", "mine"], c: 0}
-                ],
-                "Cloze": [
-                    {q: "My name ___ Sarah.", o: ["am", "is", "are", "be"], c: 1},
-                    {q: "I live ___ London.", o: ["in", "on", "at", "to"], c: 0},
-                    {q: "How ___ is this? It is 5$.", o: ["many", "old", "much", "long"], c: 2},
-                    {q: "I get up ___ 7 o'clock.", o: ["at", "in", "on", "to"], c: 0},
-                    {q: "There is a cat ___ the table.", o: ["between", "under", "of", "to"], c: 1},
-                    {q: "She can ___ a bicycle.", o: ["ride", "rides", "riding", "rode"], c: 0},
-                    {q: "I am hungry. I want to ___.", o: ["drink", "sleep", "eat", "walk"], c: 2},
-                    {q: "This is Tom. ___ is my friend.", o: ["She", "He", "It", "They"], c: 1},
-                    {q: "Please ___ the window, it's hot.", o: ["open", "opened", "opening", "opens"], c: 0},
-                    {q: "I drink coffee ___ the morning.", o: ["in", "at", "on", "of"], c: 0}
-                ],
-                "Error Correction": [
-                    {q: "Correct: 'She don't like milk.'", o: ["She doesn't like milk.", "She not like milk.", "She don't likes milk.", "She no like milk."], c: 0},
-                    {q: "Correct: 'I am play football.'", o: ["I am playing football.", "I play football.", "I playing football.", "Both A and B"], c: 3},
-                    {q: "Correct: 'Where is you from?'", o: ["Where you are from?", "Where are you from?", "Where you from?", "Where am you from?"], c: 1},
-                    {q: "Correct: 'He have a red car.'", o: ["He having a red car.", "He has a red car.", "He haves a red car.", "He had a red car."], c: 1},
-                    {q: "Correct: 'They was at home.'", o: ["They were at home.", "They are at home.", "They been at home.", "They was home."], c: 0},
-                    {q: "Correct: 'I go to school in bus.'", o: ["I go to school with bus.", "I go to school by bus.", "I go to school on bus.", "I go to school at bus."], c: 1},
-                    {q: "Correct: 'Listen! She is sing.'", o: ["She is singing.", "She sings.", "She sing.", "She is sings."], c: 0},
-                    {q: "Correct: 'These is my books.'", o: ["These are my books.", "This is my books.", "Those is my books.", "This are my books."], c: 0},
-                    {q: "Correct: 'I am 20 years.'", o: ["I am 20 years old.", "I have 20 years.", "I 20 years old.", "I am 20 year."], c: 0},
-                    {q: "Correct: 'Do she live here?'", o: ["Does she live here?", "Is she live here?", "Do she lives here?", "Does she lives here?"], c: 0}
-                ],
-                "Contextual Usage": [
-                    {q: "Correct use of 'HOME'?", o: ["I go to home.", "I am at home.", "I live home.", "My home is city."], c: 1},
-                    {q: "Correct use of 'WATER'?", o: ["I eat water.", "I drink water.", "Water is blue color.", "I am water."], c: 1},
-                    {q: "Correct use of 'SCHOOL'?", o: ["I study at school.", "School is go.", "I am school student.", "Teacher is school."], c: 0},
-                    {q: "Correct use of 'FRIEND'?", o: ["He is my friend.", "I have friend.", "Friend is good.", "All of these."], c: 3},
-                    {q: "Correct use of 'COLD'?", o: ["It is cold today.", "I am cold water.", "Cold is hot.", "I like cold."], c: 0},
-                    {q: "Correct use of 'PLAY'?", o: ["I play tennis.", "I am play.", "He play tennis.", "They playing."], c: 0},
-                    {q: "Correct use of 'WALK'?", o: ["I walk to school.", "I am walk.", "He walk.", "Walk is fast."], c: 0},
-                    {q: "Correct use of 'READ'?", o: ["I read a book.", "I am read.", "Book read me.", "I read happy."], c: 0},
-                    {q: "Correct use of 'SUN'?", o: ["The sun is hot.", "Sun is night.", "I see sun.", "Both A and C"], c: 3},
-                    {q: "Correct use of 'HAPPY'?", o: ["I am happy.", "He is happy.", "They are happy.", "All of these."], c: 3}
-                ]
-            },
-            "A1+": {
-                "Vocabulary": [
-                    {q: "Opposite of 'Expensive'?", o: ["Cheap", "New", "Old", "Easy"], c: 0},
-                    {q: "Person who flies a plane:", o: ["Pilot", "Nurse", "Police", "Clerk"], c: 0},
-                    {q: "You put food in the:", o: ["Sofa", "Fridge", "Mirror", "Lamp"], c: 1},
-                    {q: "Feeling when you need water:", o: ["Hungry", "Thirsty", "Angry", "Tired"], c: 1},
-                    {q: "Part of the leg:", o: ["Elbow", "Knee", "Shoulder", "Wrist"], c: 1},
-                    {q: "Place to borrow books:", o: ["Cinema", "Library", "Bakery", "Bank"], c: 1},
-                    {q: "Suddenly means:", o: ["Slowly", "All at once", "Carefully", "Rarely"], c: 1},
-                    {q: "Which of these is a vegetable?", o: ["Carrot", "Peach", "Bread", "Pasta"], c: 0},
-                    {q: "To 'arrive' means:", o: ["To leave", "To reach", "To wait", "To start"], c: 1},
-                    {q: "Weather with many clouds:", o: ["Sunny", "Windy", "Cloudy", "Foggy"], c: 2}
-                ],
-                "Grammar": [
-                    {q: "I ____ a book when you called.", o: ["read", "was reading", "am reading", "reads"], c: 1},
-                    {q: "This car is ____ than mine.", o: ["fast", "faster", "more fast", "fastest"], c: 1},
-                    {q: "Have you ____ been to Italy?", o: ["never", "yet", "ever", "already"], c: 2},
-                    {q: "I ____ (not go) to the party tomorrow.", o: ["don't go", "won't go", "didn't go", "am not go"], c: 1},
-                    {q: "____ there any apples in the kitchen?", o: ["Is", "Are", "Do", "Does"], c: 1},
-                    {q: "She is the ____ girl in our class.", o: ["tall", "taller", "tallest", "most tall"], c: 2},
-                    {q: "I ____ (see) that movie last night.", o: ["see", "seed", "saw", "seen"], c: 2},
-                    {q: "You ____ smoke here. It's forbidden.", o: ["mustn't", "don't have to", "shouldn't", "couldn't"], c: 0},
-                    {q: "My birthday is ____ May.", o: ["in", "on", "at", "to"], c: 0},
-                    {q: "If I ____ (have) time, I'll help you.", o: ["have", "had", "will have", "am having"], c: 0}
-                ],
-                "Cloze": [
-                    {q: "I am taller ___ my sister.", o: ["then", "than", "that", "from"], c: 1},
-                    {q: "Have you finished your homework ___?", o: ["already", "yet", "still", "ever"], c: 1},
-                    {q: "I went to the shop ___ buy bread.", o: ["for", "to", "at", "by"], c: 1},
-                    {q: "She ___ arrived home yet.", o: ["hasn't", "doesn't", "isn't", "not"], c: 0},
-                    {q: "___ you like to come with us?", o: ["Do", "Will", "Would", "Can"], c: 2},
-                    {q: "This is the house ___ I live.", o: ["who", "where", "which", "when"], c: 1},
-                    {q: "I ___ like to be a doctor one day.", o: ["will", "would", "am", "want"], c: 1},
-                    {q: "We are going ___ a holiday.", o: ["to", "on", "at", "in"], c: 1},
-                    {q: "How ___ milk do you want?", o: ["many", "much", "long", "often"], c: 1},
-                    {q: "There isn't ___ water in the bottle.", o: ["any", "some", "a", "many"], c: 0}
-                ],
-                "Error Correction": [
-                    {q: "Correct: 'I am more better now.'", o: ["I am much better now.", "I am more well now.", "I am better now.", "Both A and C"], c: 3},
-                    {q: "Correct: 'She is study at the moment.'", o: ["She is studying at the moment.", "She studies at the moment.", "She study at the moment.", "She is studies."], c: 0},
-                    {q: "Correct: 'We was watching TV.'", o: ["We were watching TV.", "We are watching TV.", "We watched TV.", "Both A and B"], c: 3},
-                    {q: "Correct: 'He didn't saw me.'", o: ["He didn't see me.", "He hasn't saw me.", "He don't saw me.", "He not saw me."], c: 0},
-                    {q: "Correct: 'I've been here since two hours.'", o: ["I've been here for two hours.", "I am here since two hours.", "I was here for two hours.", "I been here for two hours."], c: 0},
-                    {q: "Correct: 'Does they know you?'", o: ["Do they know you?", "Are they know you?", "Does they knows you?", "Is they know you?"], c: 0},
-                    {q: "Correct: 'I will to call you.'", o: ["I will call you.", "I'm going to call you.", "I will calling you.", "Both A and B"], c: 3},
-                    {q: "Correct: 'My brother is a engineer.'", o: ["My brother is an engineer.", "My brother is engineer.", "My brother are engineer.", "My brother am engineer."], c: 0},
-                    {q: "Correct: 'I don't have no money.'", o: ["I don't have any money.", "I have no money.", "I doesn't have money.", "Both A and B"], c: 3},
-                    {q: "Correct: 'She is more tall than me.'", o: ["She is taller than me.", "She is more taller than me.", "She is tallest than me.", "She more tall than me."], c: 0}
-                ],
-                "Contextual Usage": [
-                    {q: "Correct use of 'JOURNEY'?", o: ["Long journey.", "I journey.", "Go journey.", "Journey is bus."], c: 0},
-                    {q: "Correct use of 'FAMOUS'?", o: ["He is famous.", "Famous man.", "I am famous.", "All of these."], c: 3},
-                    {q: "Correct use of 'ALREADY'?", o: ["I already did it.", "Already I go.", "I go already.", "He is already."], c: 0},
-                    {q: "Correct use of 'BETWEEN'?", o: ["Between you and me.", "I am between.", "Go between.", "Between is middle."], c: 0},
-                    {q: "Correct use of 'ENOUGH'?", o: ["Good enough.", "Enough good.", "I have enough.", "Both A and C"], c: 3},
-                    {q: "Correct use of 'CAREFULLY'?", o: ["Drive carefully.", "He is carefully.", "Carefully drive.", "I am carefully."], c: 0},
-                    {q: "Correct use of 'VILLAGE'?", o: ["I live in a village.", "Village is small.", "Go village.", "Both A and B"], c: 3},
-                    {q: "Correct use of 'BREAKFAST'?", o: ["Eat breakfast.", "Have breakfast.", "Breakfast is 8 AM.", "All of these."], c: 3},
-                    {q: "Correct use of 'MOUNTAIN'?", o: ["High mountain.", "Climb a mountain.", "I am mountain.", "Both A and B"], c: 3},
-                    {q: "Correct use of 'BELIEVE'?", o: ["I believe you.", "Believe me.", "I am believe.", "Both A and B"], c: 3}
-                ]
-            },
-// --- PART 2 START HERE ---
-"A2": {
-                "Vocabulary": [
-                    {q: "A person who cuts hair:", o: ["Butcher", "Hairdresser", "Tailor", "Lawyer"], c: 1},
-                    {q: "Opposite of 'Boring'?", o: ["Interesting", "Useful", "Usual", "Quiet"], c: 0},
-                    {q: "Tool used to take photos:", o: ["Camera", "Laptop", "Radio", "Screen"], c: 0},
-                    {q: "A journey by plane:", o: ["Flight", "Drive", "Ride", "Walk"], c: 0},
-                    {q: "To 'repair' means:", o: ["To break", "To fix", "To buy", "To sell"], c: 1},
-                    {q: "Feeling when you win a race:", o: ["Nervous", "Excited", "Scared", "Bored"], c: 1},
-                    {q: "Place to see historical objects:", o: ["Museum", "Zoo", "Stadium", "Mall"], c: 0},
-                    {q: "Animal with a very long neck:", o: ["Elephant", "Giraffe", "Tiger", "Monkey"], c: 1},
-                    {q: "What does 'Ancient' mean?", o: ["Very new", "Very old", "Very small", "Very fast"], c: 1},
-                    {q: "To 'avoid' means:", o: ["To stay away from", "To meet", "To like", "To help"], c: 0}
-                ],
-                "Grammar": [
-                    {q: "While I ____ (walk), I saw a bird.", o: ["walk", "was walking", "walked", "am walking"], c: 1},
-                    {q: "He ____ (live) here for ten years.", o: ["lives", "lived", "has lived", "is living"], c: 2},
-                    {q: "You ____ see a doctor; you look ill.", o: ["should", "ought", "must to", "shall"], c: 0},
-                    {q: "The film was ____ than the book.", o: ["good", "better", "best", "gooder"], c: 1},
-                    {q: "____ you ever eaten sushi?", o: ["Do", "Did", "Have", "Has"], c: 2},
-                    {q: "I ____ (go) to the dentist yesterday.", o: ["go", "went", "have gone", "was going"], c: 1},
-                    {q: "There is ____ cheese in the fridge.", o: ["any", "many", "some", "a few"], c: 2},
-                    {q: "We ____ (be) friends since 2010.", o: ["are", "were", "have been", "been"], c: 2},
-                    {q: "He is the ____ (rich) man in town.", o: ["rich", "richer", "richest", "most rich"], c: 2},
-                    {q: "I ____ (not / see) him lately.", o: ["didn't see", "haven't seen", "don't see", "wasn't see"], c: 1}
-                ],
-                "Cloze": [
-                    {q: "If I ___ you, I would go.", o: ["am", "was", "were", "be"], c: 2},
-                    {q: "She is looking forward ___ meeting you.", o: ["to", "for", "at", "by"], c: 0},
-                    {q: "This is the person ___ stole my bag.", o: ["who", "which", "where", "whom"], c: 0},
-                    {q: "I have been waiting ___ 3 o'clock.", o: ["for", "since", "during", "at"], c: 1},
-                    {q: "He is old ___ to drive a car.", o: ["enough", "too", "very", "so"], c: 0},
-                    {q: "I used ___ play football every day.", o: ["for", "at", "to", "by"], c: 2},
-                    {q: "She is ___ beautiful than her sister.", o: ["more", "most", "the most", "better"], c: 0},
-                    {q: "We decided ___ stay at home.", o: ["for", "to", "at", "by"], c: 1},
-                    {q: "Have you ___ been to China?", o: ["never", "already", "ever", "yet"], c: 2},
-                    {q: "I am not ___ good at English as you.", o: ["as", "so", "than", "more"], c: 0}
-                ],
-                "Error Correction": [
-                    {q: "Correct: 'I have been to Rome last year.'", o: ["I was to Rome last year.", "I went to Rome last year.", "I have gone to Rome.", "I were to Rome last year."], c: 1},
-                    {q: "Correct: 'She is more prettier than me.'", o: ["She is prettier than me.", "She is more pretty than me.", "She is most pretty than me.", "Both A and B"], c: 3},
-                    {q: "Correct: 'He don't has a car.'", o: ["He don't have a car.", "He doesn't has a car.", "He doesn't have a car.", "He no has a car."], c: 2},
-                    {q: "Correct: 'I've known him since five years.'", o: ["I've known him for five years.", "I know him since five years.", "I've known him five years ago.", "I've knew him for five years."], c: 0},
-                    {q: "Correct: 'Where did you went?'", o: ["Where did you go?", "Where have you went?", "Where you went?", "Where did you going?"], c: 0},
-                    {q: "Correct: 'I am agree with you.'", o: ["I agree with you.", "I'm agreeing with you.", "I agreed with you.", "Both A and C"], c: 3},
-                    {q: "Correct: 'She said me she was tired.'", o: ["She said she was tired.", "She told me she was tired.", "She told that she was tired.", "Both A and B"], c: 3},
-                    {q: "Correct: 'I am study English for two hours.'", o: ["I study English for two hours.", "I have been studying English for two hours.", "I'm studying English for two hours.", "I have studied English for two hours."], c: 1},
-                    {q: "Correct: 'My father is more old than yours.'", o: ["My father is older than yours.", "My father is more older than yours.", "My father is oldest than yours.", "My father is more old than you."], c: 0},
-                    {q: "Correct: 'I must to go now.'", o: ["I must go now.", "I have to go now.", "I should to go now.", "Both A and B"], c: 3}
-                ],
-                "Contextual Usage": [
-                    {q: "Use of 'DECIDE'?", o: ["I decide to go.", "I am decide.", "Decide is hard.", "He decide me."], c: 0},
-                    {q: "Use of 'EXPERIENCE'?", o: ["I have experience.", "It's a good experience.", "Experiencing is fun.", "All of these."], c: 3},
-                    {q: "Use of 'HEALTHY'?", o: ["Eat healthy food.", "I am healthy.", "Healthy is life.", "Both A and B"], c: 3},
-                    {q: "Use of 'POSSIBLE'?", o: ["It is possible.", "Everything is possible.", "Possible is go.", "Both A and B"], c: 3},
-                    {q: "Use of 'SUDDENLY'?", o: ["He left suddenly.", "Suddenly is fast.", "I am suddenly.", "Suddenly it rained."], c: 3},
-                    {q: "Use of 'LANGUAGE'?", o: ["I learn a language.", "Language is key.", "Speak language.", "All of these."], c: 3},
-                    {q: "Use of 'TOGETHER'?", o: ["Let's go together.", "We are together.", "Together is one.", "Both A and B"], c: 3},
-                    {q: "Use of 'USEFUL'?", o: ["It is a useful tool.", "Books are useful.", "I am useful.", "All of these."], c: 3},
-                    {q: "Use of 'WEEKEND'?", o: ["See you at the weekend.", "Have a nice weekend.", "Weekend is fun.", "All of these."], c: 3},
-                    {q: "Use of 'SIMPLE'?", o: ["It is very simple.", "A simple life.", "Simple is good.", "All of these."], c: 3}
-                ]
-            },
-            "A2+": {
-                "Vocabulary": [
-                    {q: "'Huge' means:", o: ["Small", "Very big", "Tiny", "Weak"], c: 1},
-                    {q: "Person who studies science:", o: ["Artist", "Scientist", "Judge", "Guard"], c: 1},
-                    {q: "To 'quit' means:", o: ["To start", "To stop", "To continue", "To try"], c: 1},
-                    {q: "Opposite of 'Polite'?", o: ["Kind", "Rude", "Honest", "Lazy"], c: 1},
-                    {q: "A 'reliable' person is:", o: ["Fast", "Trustworthy", "Rich", "Funny"], c: 1},
-                    {q: "A 'century' is:", o: ["10 years", "100 years", "50 years", "1000 years"], c: 1},
-                    {q: "Opposite of 'Departure'?", o: ["Arrival", "Exit", "Road", "Travel"], c: 0},
-                    {q: "What does 'Brief' mean?", o: ["Long", "Short", "Hard", "Easy"], c: 1},
-                    {q: "What does 'Wealthy' mean?", o: ["Poor", "Healthy", "Rich", "Angry"], c: 2},
-                    {q: "To 'purchase' means:", o: ["To buy", "To sell", "To lend", "To fix"], c: 0}
-                ],
-                "Grammar": [
-                    {q: "I ____ (not / finish) my work yet.", o: ["didn't finish", "haven't finished", "don't finish", "hadt finished"], c: 1},
-                    {q: "If it ____ (rain) tomorrow, I'll stay home.", o: ["rains", "rain", "will rain", "rained"], c: 0},
-                    {q: "This book ____ (write) by Dickens.", o: ["wrote", "was written", "is write", "writes"], c: 1},
-                    {q: "He told me that he ____ (be) busy.", o: ["is", "was", "will be", "has been"], c: 1},
-                    {q: "I ____ (used to) live in London.", o: ["use to", "used to", "was used to", "get used to"], c: 1},
-                    {q: "You ____ pay; it's free.", o: ["mustn't", "shouldn't", "don't have to", "can't"], c: 2},
-                    {q: "I ____ (see) him while I was waiting.", o: ["saw", "see", "have seen", "was seeing"], c: 0},
-                    {q: "She is ____ (intelligent) than him.", o: ["more intelligent", "intelligent", "most intelligent", "intelligenter"], c: 0},
-                    {q: "____ you like some tea?", o: ["Do", "Would", "Will", "Can"], c: 1},
-                    {q: "By the time I arrived, he ____ (leave).", o: ["left", "had left", "has left", "leaves"], c: 1}
-                ],
-                "Cloze": [
-                    {q: "I have ___ seen that movie three times.", o: ["already", "yet", "still", "ever"], c: 0},
-                    {q: "She is the girl ___ brother is a doctor.", o: ["who", "which", "whose", "whom"], c: 2},
-                    {q: "I am interested ___ learning history.", o: ["at", "in", "on", "for"], c: 1},
-                    {q: "He is good ___ playing the piano.", o: ["at", "in", "on", "for"], c: 0},
-                    {q: "I went there ___ foot.", o: ["by", "on", "with", "at"], c: 1},
-                    {q: "She is too young ___ drive.", o: ["to", "for", "at", "by"], c: 0},
-                    {q: "We have been living here ___ 2015.", o: ["for", "since", "during", "at"], c: 1},
-                    {q: "I ___ rather stay at home.", o: ["would", "should", "could", "will"], c: 0},
-                    {q: "He apologized ___ being late.", o: ["to", "for", "at", "with"], c: 1},
-                    {q: "It was ___ a cold day that we stayed in.", o: ["so", "such", "very", "too"], c: 1}
-                ],
-                "Error Correction": [
-                    {q: "Correct: 'I am living here since 2010.'", o: ["I live here since 2010.", "I have been living here since 2010.", "I was living here since 2010.", "I have lived here for 2010."], c: 1},
-                    {q: "Correct: 'If I will see him, I'll tell him.'", o: ["If I see him, I'll tell him.", "If I saw him, I'll tell him.", "If I will see him, I'd tell him.", "If I am seeing him, I'll tell him."], c: 0},
-                    {q: "Correct: 'The car was fixing yesterday.'", o: ["The car was fixed yesterday.", "The car was being fixed yesterday.", "The car fixed yesterday.", "Both A and B"], c: 3},
-                    {q: "Correct: 'She is more tall than her brother.'", o: ["She is taller than her brother.", "She is more taller than her brother.", "She is the tallest.", "She is more tall than her brother."], c: 0},
-                    {q: "Correct: 'I have seen him yesterday.'", o: ["I saw him yesterday.", "I had seen him yesterday.", "I've see him yesterday.", "I seen him yesterday."], c: 0},
-                    {q: "Correct: 'He said that he is happy.'", o: ["He said that he was happy.", "He told that he is happy.", "He says that he was happy.", "He said that he is happy."], c: 0},
-                    {q: "Correct: 'I am used to wake up early.'", o: ["I am used to waking up early.", "I used to waking up early.", "I used to wake up early.", "Both A and C"], c: 3},
-                    {q: "Correct: 'Who did wrote this book?'", o: ["Who wrote this book?", "Who did write this book?", "Who has written this book?", "All of these."], c: 3},
-                    {q: "Correct: 'I don't have many money.'", o: ["I don't have much money.", "I don't have some money.", "I haven't much money.", "Both A and B"], c: 0},
-                    {q: "Correct: 'She can to swim very well.'", o: ["She can swim very well.", "She is able to swim very well.", "She cans swim very well.", "Both A and B"], c: 3}
-                ],
-                "Contextual Usage": [
-                    {q: "Use of 'ALTHOUGH'?", o: ["Although it rained, we went out.", "I although go.", "Although rain.", "He is although."], c: 0},
-                    {q: "Use of 'ADVICE'?", o: ["I need some advice.", "Give me advice.", "An advice.", "Both A and B"], c: 3},
-                    {q: "Use of 'INVENTION'?", o: ["It's a great invention.", "He invention things.", "I like invention.", "Both A and B"], c: 0},
-                    {q: "Use of 'SUCCESS'?", o: ["Success is hard work.", "He is a success.", "I wish you success.", "All of these."], c: 3},
-                    {q: "Use of 'NEIGHBORHOOD'?", o: ["I like my neighborhood.", "A quiet neighborhood.", "Neighbor is good.", "Both A and B"], c: 3},
-                    {q: "Use of 'FURNITURE'?", o: ["I bought some furniture.", "Much furniture.", "A furniture.", "Both A and B"], c: 3},
-                    {q: "Use of 'IMPROVEMENT'?", o: ["I see an improvement.", "Make improvement.", "Improvement is key.", "All of these."], c: 3},
-                    {q: "Use of 'REGULAR'?", o: ["I have a regular job.", "Regular exercise.", "I am regular.", "All of these."], c: 3},
-                    {q: "Use of 'OPINION'?", o: ["In my opinion...", "What is your opinion?", "I have an opinion.", "All of these."], c: 3},
-                    {q: "Use of 'FOREIGN'?", o: ["A foreign country.", "Foreign languages.", "He is foreign.", "All of these."], c: 3}
-                ]
-            },
-// --- PART 3 START HERE ---
-"B1": {
-                "Vocabulary": [
-                    {q: "'To encourage' means:", o: ["To stop", "To support", "To scare", "To forget"], c: 1},
-                    {q: "'Accurate' means:", o: ["Wrong", "Correct", "Fast", "Large"], c: 1},
-                    {q: "'Pollution' refers to:", o: ["Clean air", "Dirty environment", "Healthy food", "Weather"], c: 1},
-                    {q: "'To vanish' means:", o: ["To appear", "To disappear", "To stay", "To build"], c: 1},
-                    {q: "An 'ambitious' person wants:", o: ["To sleep", "To succeed", "To eat", "To hide"], c: 1},
-                    {q: "'Occur' means:", o: ["To happen", "To stop", "To find", "To lose"], c: 0},
-                    {q: "Opposite of 'Generous'?", o: ["Kind", "Mean", "Happy", "Smart"], c: 1},
-                    {q: "An 'employer' is:", o: ["Worker", "Boss", "Student", "Customer"], c: 1},
-                    {q: "'Exhausted' means:", o: ["Very tired", "Very happy", "Very rich", "Very cold"], c: 0},
-                    {q: "'Compulsory' means:", o: ["Optional", "Required", "Forbidden", "Free"], c: 1}
-                ],
-                "Grammar": [
-                    {q: "If I ____ (be) you, I'd take the job.", o: ["am", "was", "were", "will be"], c: 2},
-                    {q: "I wish I ____ (have) more money.", o: ["have", "had", "would have", "have had"], c: 1},
-                    {q: "The house ____ (paint) last week.", o: ["was painted", "is painted", "painted", "has been painted"], c: 0},
-                    {q: "He asked me where I ____ (live).", o: ["live", "lived", "was living", "have lived"], c: 1},
-                    {q: "I ____ (wait) for an hour before she came.", o: ["was waiting", "had been waiting", "waited", "have been waiting"], c: 1},
-                    {q: "You ____ (should / have) told me.", o: ["should have", "should", "must", "would"], c: 0},
-                    {q: "I ____ (get) my hair cut tomorrow.", o: ["am getting", "get", "will have", "got"], c: 0},
-                    {q: "She ____ (might) come to the party.", o: ["might", "should", "must", "would"], c: 0},
-                    {q: "I'm not used to ____ (live) alone.", o: ["live", "living", "lived", "to live"], c: 1},
-                    {q: "Neither John ____ Mary was there.", o: ["or", "nor", "and", "but"], c: 1}
-                ],
-                "Cloze": [
-                    {q: "I’ll call you as soon ___ I arrive.", o: ["than", "as", "that", "when"], c: 1},
-                    {q: "Despite ___ ill, she went to work.", o: ["be", "being", "she was", "been"], c: 1},
-                    {q: "He succeeded ___ passing the exam.", o: ["at", "in", "on", "for"], c: 1},
-                    {q: "I suggest ___ to the park.", o: ["go", "going", "to go", "to going"], c: 1},
-                    {q: "She is the woman ___ car was stolen.", o: ["who", "which", "whose", "whom"], c: 2},
-                    {q: "It’s no use ___ about it.", o: ["cry", "crying", "to cry", "to crying"], c: 1},
-                    {q: "I have difficulty ___ remembering names.", o: ["at", "in", "on", "for"], c: 1},
-                    {q: "By next year, I ___ have finished school.", o: ["will", "would", "am", "going to"], c: 0},
-                    {q: "Unless you ___ hard, you will fail.", o: ["study", "don't study", "will study", "studied"], c: 0},
-                    {q: "I am looking forward ___ seeing you.", o: ["at", "to", "for", "on"], c: 1}
-                ],
-                "Error Correction": [
-                    {q: "Correct: 'I am waiting for you for two hours.'", o: ["I wait for you for two hours.", "I have been waiting for you for two hours.", "I'm waiting for you since two hours.", "Both B and C"], c: 1},
-                    {q: "Correct: 'If I am you, I wouldn't do that.'", o: ["If I was you, I wouldn't do that.", "If I were you, I wouldn't do that.", "If I be you, I wouldn't do that.", "Both A and B"], c: 3},
-                    {q: "Correct: 'She said me that she was hungry.'", o: ["She said she was hungry.", "She told me that she was hungry.", "She said to me she was hungry.", "All of these."], c: 3},
-                    {q: "Correct: 'I am used to drive on the left.'", o: ["I am used to driving on the left.", "I used to driving on the left.", "I used to drive on the left.", "I got used to drive on the left."], c: 0},
-                    {q: "Correct: 'He is the man which lives next door.'", o: ["He is the man who lives next door.", "He is the man that lives next door.", "He is the man whose lives next door.", "Both A and B"], c: 3},
-                    {q: "Correct: 'I didn't saw nobody.'", o: ["I didn't see anybody.", "I saw nobody.", "I didn't see nobody.", "Both A and B"], c: 3},
-                    {q: "Correct: 'I have been knowing her for years.'", o: ["I have known her for years.", "I know her for years.", "I've been know her for years.", "I knew her for years."], c: 0},
-                    {q: "Correct: 'The room is enough big for us.'", o: ["The room is big enough for us.", "The room is very big for us.", "The room enough big for us.", "The room is enough big."], c: 0},
-                    {q: "Correct: 'I am very much happy today.'", o: ["I am very happy today.", "I am so much happy today.", "I'm much happy today.", "I am very many happy today."], c: 0},
-                    {q: "Correct: 'He suggested to go to the cinema.'", o: ["He suggested going to the cinema.", "He suggested that we go to the cinema.", "He suggested to going to the cinema.", "Both A and B"], c: 3}
-                ],
-                "Contextual Usage": [
-                    {q: "Correct for 'NEVERTHELESS'?", o: ["It was cold; nevertheless, we went out.", "I nevertheless go.", "Nevertheless is but.", "Both A and C"], c: 0},
-                    {q: "Correct for 'OPPORTUNITY'?", o: ["A great opportunity.", "Take the opportunity.", "I have an opportunity.", "All of these."], c: 3},
-                    {q: "Correct for 'ACHIEVEMENT'?", o: ["A big achievement.", "Proud of achievement.", "Achievement is success.", "All of these."], c: 3},
-                    {q: "Correct for 'RESPONSIBLE'?", o: ["I am responsible for this.", "He is responsible person.", "Responsibility is good.", "Both A and B"], c: 3},
-                    {q: "Correct for 'ENVIRONMENT'?", o: ["Save the environment.", "A clean environment.", "Environmental issues.", "All of these."], c: 3},
-                    {q: "Correct for 'DEVELOPMENT'?", o: ["Economic development.", "New development.", "Development is growth.", "All of these."], c: 3},
-                    {q: "Correct for 'CONCLUSION'?", o: ["In conclusion...", "Draw a conclusion.", "Conclusion of the book.", "All of these."], c: 3},
-                    {q: "Correct for 'PARTICIPATE'?", o: ["Participate in the event.", "I participate.", "They participating.", "Both A and B"], c: 3},
-                    {q: "Correct for 'EFFECTIVE'?", o: ["An effective method.", "Effective way.", "Effective is good.", "Both A and B"], c: 3},
-                    {q: "Correct for 'IMAGINE'?", o: ["Imagine a world...", "I imagine.", "Imagination is fun.", "All of these."], c: 3}
-                ]
-            },
-            "B1+": {
-                "Vocabulary": [
-                    {q: "'To postpone' means:", o: ["To cancel", "To delay", "To start", "To finish"], c: 1},
-                    {q: "'Relieved' means:", o: ["Worried", "No longer worried", "Angry", "Sad"], c: 1},
-                    {q: "'To convince' means:", o: ["To argue", "To persuade", "To lie", "To help"], c: 1},
-                    {q: "'Anxious' means:", o: ["Happy", "Worried", "Strong", "Calm"], c: 1},
-                    {q: "'To investigate' means:", o: ["To look into", "To ignore", "To create", "To buy"], c: 0},
-                    {q: "'Obstacle' means:", o: ["Help", "Barrier/Problem", "Road", "Goal"], c: 1},
-                    {q: "'Persistent' means:", o: ["Giving up", "Never giving up", "Lazy", "Fast"], c: 1},
-                    {q: "'To admire' means:", o: ["To hate", "To respect/like", "To fear", "To ignore"], c: 1},
-                    {q: "'Fragile' means:", o: ["Strong", "Easy to break", "Hard", "Heavy"], c: 1},
-                    {q: "'To predict' means:", o: ["To know the past", "To tell the future", "To forget", "To see"], c: 1}
-                ],
-                "Grammar": [
-                    {q: "I'd rather you ____ (not / tell) him.", o: ["don't tell", "didn't tell", "not tell", "hadn't tell"], c: 1},
-                    {q: "It's time we ____ (go) home.", o: ["go", "went", "should go", "are going"], c: 1},
-                    {q: "She ____ (must / be) tired.", o: ["must be", "can be", "should be", "will be"], c: 0},
-                    {q: "Rarely ____ (I / see) such a beautiful view.", o: ["I see", "do I see", "I saw", "have I see"], c: 1},
-                    {q: "I regret ____ (tell) her the secret.", o: ["tell", "telling", "to tell", "told"], c: 1},
-                    {q: "Having ____ (finish) his work, he left.", o: ["finish", "finished", "finishing", "finishes"], c: 1},
-                    {q: "I ____ (have) my car repaired now.", o: ["am having", "have", "got", "am have"], c: 0},
-                    {q: "No sooner ____ (had we / leave) than it rained.", o: ["we left", "had we left", "did we left", "we had left"], c: 1},
-                    {q: "I wish I ____ (not / say) that yesterday.", o: ["didn't say", "hadn't said", "wouldn't say", "don't say"], c: 1},
-                    {q: "Provided that you ____ (study), you'll pass.", o: ["study", "will study", "studied", "are study"], c: 0}
-                ],
-                "Cloze": [
-                    {q: "He denied ___ the money.", o: ["steal", "stealing", "to steal", "stolen"], c: 1},
-                    {q: "I am not used to ___ treated like this.", o: ["be", "being", "been", "to be"], c: 1},
-                    {q: "We had better ___ now.", o: ["go", "to go", "going", "gone"], c: 0},
-                    {q: "She acted as if she ___ everything.", o: ["knows", "knew", "know", "has known"], c: 1},
-                    {q: "In spite ___ the rain, we went out.", o: ["of", "for", "at", "by"], c: 0},
-                    {q: "The harder you work, the ___ you get.", o: ["better", "best", "good", "more better"], c: 0},
-                    {q: "Not only ___ he smart, but also kind.", o: ["he is", "is he", "does he", "has he"], c: 1},
-                    {q: "I'd like to have my room ___ tomorrow.", o: ["clean", "cleaning", "cleaned", "to clean"], c: 2},
-                    {q: "It was such a surprise ___ I couldn't speak.", o: ["that", "as", "than", "so"], c: 0},
-                    {q: "Do you mind ___ the window?", o: ["open", "opening", "to open", "opened"], c: 1}
-                ],
-                "Error Correction": [
-                    {q: "Correct: 'I suggest you to go now.'", o: ["I suggest you go now.", "I suggest that you go now.", "I suggest going now.", "All of these."], c: 3},
-                    {q: "Correct: 'I've been waiting here since an hour.'", o: ["I've been waiting here for an hour.", "I am waiting here since an hour.", "I was waiting here for an hour.", "I been waiting for an hour."], c: 0},
-                    {q: "Correct: 'She is looking forward to meet him.'", o: ["She is looking forward to meeting him.", "She looks forward to meet him.", "She is looking forward meet him.", "She forward to meet him."], c: 0},
-                    {q: "Correct: 'I'd rather to stay at home.'", o: ["I'd rather stay at home.", "I'd rather staying at home.", "I'd rather to staying at home.", "I'd rather to stayed."], c: 0},
-                    {q: "Correct: 'He is the most cleverest boy.'", o: ["He is the cleverest boy.", "He is the most clever boy.", "He is cleverest boy.", "Both A and B"], c: 3},
-                    {q: "Correct: 'I am thinking to move to London.'", o: ["I am thinking of moving to London.", "I am thinking about moving to London.", "I think to move to London.", "Both A and B"], c: 3},
-                    {q: "Correct: 'I forgot bringing my keys.'", o: ["I forgot to bring my keys.", "I forgot bring my keys.", "I forgot my keys bringing.", "I forgot to bringing keys."], c: 0},
-                    {q: "Correct: 'Unless you don't study, you'll fail.'", o: ["Unless you study, you'll fail.", "If you don't study, you'll fail.", "Unless you not study, you'll fail.", "Both A and B"], c: 3},
-                    {q: "Correct: 'I am very much tired.'", o: ["I am very tired.", "I am so much tired.", "I'm much tired.", "I am really tired."], c: 0},
-                    {q: "Correct: 'He told that he would come.'", o: ["He said that he would come.", "He told me that he would come.", "He told he would come.", "Both A and B"], c: 3}
-                ],
-                "Contextual Usage": [
-                    {q: "Correct for 'CONSISTENTLY'?", o: ["He works consistently.", "Consistently is key.", "I consistently.", "Both A and B"], c: 3},
-                    {q: "Correct for 'SIGNIFICANT'?", o: ["A significant change.", "Significant result.", "It is significant.", "All of these."], c: 3},
-                    {q: "Correct for 'INEVITABLE'?", o: ["It was inevitable.", "The inevitable happened.", "Inevitably is sure.", "Both A and B"], c: 3},
-                    {q: "Correct for 'APPROXIMATELY'?", o: ["Approximately 5 km.", "I am approximately.", "Approximate is near.", "Both A and C"], c: 0},
-                    {q: "Correct for 'BENEFICIAL'?", o: ["Beneficial to health.", "A beneficial effect.", "It is beneficial.", "All of these."], c: 3},
-                    {q: "Correct for 'FURTHERMORE'?", o: ["Furthermore, I think...", "Furthermore is more.", "Furthermore and so.", "Both A and B"], c: 0},
-                    {q: "Correct for 'CONSEQUENCES'?", o: ["Face the consequences.", "Serious consequences.", "Consequences of actions.", "All of these."], c: 3},
-                    {q: "Correct for 'REQUIREMENT'?", o: ["A basic requirement.", "Meet the requirements.", "Requirement is must.", "Both A and B"], c: 3},
-                    {q: "Correct for 'SUSTAINABLE'?", o: ["Sustainable energy.", "Sustainable growth.", "It is sustainable.", "All of these."], c: 3},
-                    {q: "Correct for 'CHALLENGE'?", o: ["A big challenge.", "I challenge you.", "Challenge is fun.", "All of these."], c: 3}
-                ]
-            },
-// --- PART 4 START HERE ---
-"B2": {
-                "Vocabulary": [
-                    {q: "'Innocent' means:", o: ["Guilty", "Not guilty", "Smart", "Quiet"], c: 1},
-                    {q: "'To emphasize' means:", o: ["To ignore", "To give importance", "To forget", "To hide"], c: 1},
-                    {q: "'Sufficient' means:", o: ["Extra", "Enough", "Little", "Poor"], c: 1},
-                    {q: "'To negotiate' means:", o: ["To fight", "To discuss terms", "To agree immediately", "To run"], c: 1},
-                    {q: "'Controversial' means:", o: ["Agreed by all", "Causing disagreement", "Very old", "Famous"], c: 1},
-                    {q: "'To interpret' means:", o: ["To translate/explain", "To listen", "To draw", "To build"], c: 0},
-                    {q: "'Vague' means:", o: ["Clear", "Unclear", "Sharp", "Fast"], c: 1},
-                    {q: "'To acquire' means:", o: ["To lose", "To obtain/get", "To sell", "To search"], c: 1},
-                    {q: "'Acknowledge' means:", o: ["To deny", "To admit/recognize", "To forget", "To hide"], c: 1},
-                    {q: "'Obvious' means:", o: ["Hidden", "Clear", "Hard", "New"], c: 1}
-                ],
-                "Grammar": [
-                    {q: "I'd rather you ____ (not / go) there alone.", o: ["don't go", "didn't go", "not go", "hadn't go"], c: 1},
-                    {q: "It's high time he ____ (start) working.", o: ["starts", "started", "should start", "is starting"], c: 1},
-                    {q: "If I ____ (be) born in the USA, I'd speak perfect English.", o: ["am", "was", "were", "had been"], c: 3},
-                    {q: "____ (see) the film before, I didn't want to go.", o: ["Having seen", "Saw", "Seeing", "I saw"], c: 0},
-                    {q: "I wish I ____ (study) harder when I was at school.", o: ["studied", "had studied", "would study", "have studied"], c: 1},
-                    {q: "By the end of this month, I ____ (live) here for a year.", o: ["will live", "will have lived", "am living", "lived"], c: 1},
-                    {q: "The man ____ (arrest) yesterday has been released.", o: ["arresting", "arrested", "was arrested", "who arrested"], c: 1},
-                    {q: "Little ____ (did I / know) about the surprise.", o: ["I knew", "did I know", "I had known", "I know"], c: 1},
-                    {q: "He suggested that she ____ (take) the exam.", o: ["takes", "take", "took", "taking"], c: 1},
-                    {q: "Suppose you ____ (win) the lottery, what would you do?", o: ["win", "won", "had won", "will win"], c: 1}
-                ],
-                "Cloze": [
-                    {q: "I'll go ___ you come with me.", o: ["unless", "provided", "despite", "as if"], c: 1},
-                    {q: "She succeeded ___ spite of the difficulties.", o: ["in", "of", "at", "for"], c: 0},
-                    {q: "He is believed ___ the best player.", o: ["be", "being", "to be", "been"], c: 2},
-                    {q: "The car needs ___.", o: ["wash", "washing", "to wash", "to washing"], c: 1},
-                    {q: "I am used ___ waking up early.", o: ["to", "for", "at", "by"], c: 0},
-                    {q: "No sooner had I arrived ___ it started raining.", o: ["when", "than", "that", "then"], c: 1},
-                    {q: "Hardly had I sat down ___ the phone rang.", o: ["when", "than", "that", "then"], c: 0},
-                    {q: "I regret ___ you that you failed.", o: ["tell", "to tell", "telling", "told"], c: 1},
-                    {q: "It's about time we ___.", o: ["leave", "left", "leaving", "to leave"], c: 1},
-                    {q: "However ___ he tries, he fails.", o: ["hard", "much", "many", "hardly"], c: 0}
-                ],
-                "Error Correction": [
-                    {q: "Correct: 'I look forward to hear from you.'", o: ["I look forward to hearing from you.", "I look forward hearing from you.", "I look forward hear from you.", "Both A and B"], c: 0},
-                    {q: "Correct: 'If I would have known, I would have told you.'", o: ["If I knew, I would have told you.", "If I had known, I would have told you.", "If I have known, I would have told you.", "Both A and B"], c: 1},
-                    {q: "Correct: 'He is the man which I met.'", o: ["He is the man whom I met.", "He is the man who I met.", "He is the man I met.", "All of these."], c: 3},
-                    {q: "Correct: 'I've been here since three days.'", o: ["I've been here for three days.", "I am here for three days.", "I've been here three days ago.", "I've been here since three days ago."], c: 0},
-                    {q: "Correct: 'She said that she is going to come.'", o: ["She said she was going to come.", "She said she is coming.", "She told that she is going to come.", "Both A and B"], c: 0},
-                    {q: "Correct: 'I have difficult to understand him.'", o: ["I have difficulty in understanding him.", "I have difficulty understanding him.", "I find it difficult to understand him.", "All of these."], c: 3},
-                    {q: "Correct: 'I didn't used to like sushi.'", o: ["I didn't use to like sushi.", "I used to not like sushi.", "I not used to like sushi.", "Both A and B"], c: 3},
-                    {q: "Correct: 'The information are very useful.'", o: ["The information is very useful.", "These informations are useful.", "The informations is useful.", "Both A and B"], c: 0},
-                    {q: "Correct: 'I'd rather you to stay.'", o: ["I'd rather you stay.", "I'd rather you stayed.", "I'd rather you staying.", "Both A and B"], c: 1},
-                    {q: "Correct: 'He is more cleverer than me.'", o: ["He is cleverer than me.", "He is more clever than me.", "He is the cleverest.", "Both A and B"], c: 3}
-                ],
-                "Contextual Usage": [
-                    {q: "Use of 'CONSEQUENTLY'?", o: ["He was late; consequently, he missed it.", "Consequently is result.", "I consequently go.", "Both A and B"], c: 0},
-                    {q: "Use of 'IMPLEMENT'?", o: ["Implement a plan.", "A garden implement.", "I implement.", "Both A and B"], c: 3},
-                    {q: "Use of 'EFFICIENT'?", o: ["An efficient worker.", "Efficient use of time.", "It is efficient.", "All of these."], c: 3},
-                    {q: "Use of 'FUNDAMENTAL'?", o: ["A fundamental right.", "Fundamental changes.", "Fundamental is base.", "All of these."], c: 3},
-                    {q: "Use of 'HYPOTHESIS'?", o: ["Form a hypothesis.", "Test the hypothesis.", "A scientific hypothesis.", "All of these."], c: 3},
-                    {q: "Use of 'PRECISELY'?", o: ["Precisely 10 AM.", "I know precisely what to do.", "Precisely is exact.", "All of these."], c: 3},
-                    {q: "Use of 'RELEVANT'?", o: ["Relevant information.", "It is not relevant.", "Relevant is related.", "All of these."], c: 3},
-                    {q: "Use of 'STRATEGY'?", o: ["A business strategy.", "Develop a strategy.", "Strategy is plan.", "All of these."], c: 3},
-                    {q: "Use of 'VARIETY'?", o: ["A variety of options.", "Wide variety.", "Variety is good.", "All of these."], c: 3},
-                    {q: "Use of 'TRANSFORMATION'?", o: ["Total transformation.", "Transformation is change.", "A digital transformation.", "All of these."], c: 3}
-                ]
-            },
-            "B2+": {
-                "Vocabulary": [
-                    {q: "'Reluctant' means:", o: ["Eager", "Unwilling", "Ready", "Fast"], c: 1},
-                    {q: "'To advocate' means:", o: ["To oppose", "To support publicly", "To hide", "To forget"], c: 1},
-                    {q: "'Ambiguous' means:", o: ["Clear", "Having double meaning", "Old", "Small"], c: 1},
-                    {q: "'To deteriorate' means:", o: ["To improve", "To get worse", "To fix", "To build"], c: 1},
-                    {q: "'Prevalent' means:", o: ["Rare", "Widespread", "New", "Weak"], c: 1},
-                    {q: "'To scrutinize' means:", o: ["To ignore", "To examine closely", "To draw", "To buy"], c: 1},
-                    {q: "'Resilient' means:", o: ["Fragile", "Able to recover", "Lazy", "Soft"], c: 1},
-                    {q: "'To facilitate' means:", o: ["To make harder", "To make easier", "To stop", "To buy"], c: 1},
-                    {q: "'Plausible' means:", o: ["Impossible", "Reasonable/Believable", "Funny", "Hard"], c: 1},
-                    {q: "'To abandon' means:", o: ["To keep", "To leave completely", "To fix", "To start"], c: 1}
-                ],
-                "Grammar": [
-                    {q: "Hardly ____ (I / finish) when she called.", o: ["I finished", "had I finished", "did I finish", "I had finish"], c: 1},
-                    {q: "Were it ____ (not / be) for his help, I'd fail.", o: ["not be", "not for", "not to be", "hadn't been"], c: 1},
-                    {q: "It is essential that he ____ (be) here.", o: ["is", "be", "was", "will be"], c: 1},
-                    {q: "Try as ____ (he / might), he couldn't win.", o: ["he might", "might he", "he did", "he could"], c: 0},
-                    {q: "I'd sooner you ____ (not / smoke).", o: ["don't smoke", "didn't smoke", "not smoke", "hadn't smoke"], c: 1},
-                    {q: "But for the rain, we ____ (have) a picnic.", o: ["had", "would have had", "will have", "would have"], c: 1},
-                    {q: "No matter ____ (what / he / says), don't go.", o: ["what he says", "he says what", "what does he say", "whatever he says"], c: 0},
-                    {q: "Such ____ (be / the / heat) that we stayed in.", o: ["was the heat", "the heat was", "is the heat", "was heat"], c: 0},
-                    {q: "Given ____ (the / chance), I'd travel more.", o: ["the chance", "a chance", "chance", "given chance"], c: 0},
-                    {q: "Should you ____ (see) him, tell him to call.", o: ["see", "saw", "will see", "should see"], c: 0}
-                ],
-                "Cloze": [
-                    {q: "In light ___ recent events, we'll wait.", o: ["of", "for", "to", "at"], c: 0},
-                    {q: "He is on the verge ___ resigning.", o: ["to", "of", "for", "at"], c: 1},
-                    {q: "Provided ___ that everyone agrees.", o: ["that", "to", "for", "with"], c: 0},
-                    {q: "Contrary ___ popular belief, it's true.", o: ["to", "for", "at", "by"], c: 0},
-                    {q: "With a view ___ improving the service.", o: ["to", "for", "at", "by"], c: 0},
-                    {q: "Subject ___ change without notice.", o: ["to", "for", "at", "by"], c: 0},
-                    {q: "Regardless ___ the cost, I'll buy it.", o: ["of", "for", "to", "at"], c: 0},
-                    {q: "By virtue ___ his position, he can stay.", o: ["of", "for", "to", "at"], c: 0},
-                    {q: "In accordance ___ the rules.", o: ["with", "for", "to", "at"], c: 0},
-                    {q: "On behalf ___ the company.", o: ["of", "for", "to", "at"], c: 0}
-                ],
-                "Error Correction": [
-                    {q: "Correct: 'I look forward to see the results.'", o: ["I look forward to seeing the results.", "I look forward seeing the results.", "I look forward see the results.", "Both A and B"], c: 0},
-                    {q: "Correct: 'She suggested me to take a break.'", o: ["She suggested that I take a break.", "She suggested taking a break.", "She suggested I should take a break.", "All of these."], c: 3},
-                    {q: "Correct: 'He is said that he is a genius.'", o: ["He is said to be a genius.", "It is said that he is a genius.", "They say he is a genius.", "All of these."], c: 3},
-                    {q: "Correct: 'I'd rather you to go now.'", o: ["I'd rather you go now.", "I'd rather you went now.", "I'd rather you to went.", "Both A and B"], c: 1},
-                    {q: "Correct: 'Not only he is rich, but also kind.'", o: ["Not only is he rich, but also kind.", "He is not only rich but also kind.", "Not only he is rich but kind too.", "Both A and B"], c: 3},
-                    {q: "Correct: 'The reason because I'm late is...'", o: ["The reason why I'm late is...", "The reason that I'm late is...", "The reason because I late is...", "Both A and B"], c: 3},
-                    {q: "Correct: 'I forgot to lock the door yesterday.' (He locked it but forgot he did)", o: ["I forgot locking the door.", "I forgot to lock the door.", "I forgot locked the door.", "Both A and B"], c: 0},
-                    {q: "Correct: 'He is the man who I was talking about.'", o: ["He is the man whom I was talking about.", "He is the man I was talking about.", "He is the man who I was talking about him.", "Both A and B"], c: 3},
-                    {q: "Correct: 'Everything is depend on the weather.'", o: ["Everything depends on the weather.", "Everything is depending on the weather.", "Everything depend on the weather.", "Both A and B"], c: 3},
-                    {q: "Correct: 'I haven't saw him since ages.'", o: ["I haven't seen him for ages.", "I didn't see him for ages.", "I haven't see him for ages.", "I haven't seen him since ages."], c: 0}
-                ],
-                "Contextual Usage": [
-                    {q: "Use of 'PARADIGM'?", o: ["A paradigm shift.", "Educational paradigm.", "Paradigm is model.", "All of these."], c: 3},
-                    {q: "Use of 'INHERENT'?", o: ["Inherent risks.", "Inherent beauty.", "It is inherent.", "All of these."], c: 3},
-                    {q: "Use of 'MITIGATE'?", o: ["Mitigate the risks.", "Mitigate the pain.", "Mitigate is reduce.", "All of these."], c: 3},
-                    {q: "Use of 'FEASIBLE'?", o: ["A feasible plan.", "Economically feasible.", "Is it feasible?", "All of these."], c: 3},
-                    {q: "Use of 'EQUIVALENT'?", o: ["The equivalent of $10.", "Equivalent value.", "It is equivalent.", "All of these."], c: 3},
-                    {q: "Use of 'CONTRIBUTE'?", o: ["Contribute to the project.", "Make a contribution.", "He contribute money.", "Both A and B"], c: 3},
-                    {q: "Use of 'COMPREHENSIVE'?", o: ["A comprehensive study.", "Comprehensive list.", "Comprehensive is total.", "All of these."], c: 3},
-                    {q: "Use of 'BIAS'?", o: ["Political bias.", "Media bias.", "Avoid bias.", "All of these."], c: 3},
-                    {q: "Use of 'ADVOCATE'?", o: ["Advocate for peace.", "A consumer advocate.", "He advocate change.", "Both A and B"], c: 3},
-                    {q: "Use of 'PRECEDE'?", o: ["A precedes B.", "The preceding chapter.", "Precede is before.", "All of these."], c: 3}
-                ]
-            }
-        };
+        let currentStep = 1;
+        let uCount = 3;
+        const yourNumber = "905XXXXXXXXXX"; 
 
-        const LEVELS = ["A1", "A1+", "A2", "A2+", "B1", "B1+", "B2", "B2+"];
-        const CATS = ["Vocabulary", "Grammar", "Cloze", "Error Correction", "Contextual Usage"];
-
-        let state = {
-            catLevels: { "Vocabulary": 0, "Grammar": 0, "Cloze": 0, "Error Correction": 0, "Contextual Usage": 0 },
-            catStatus: { "Vocabulary": "active", "Grammar": "active", "Cloze": "active", "Error Correction": "active", "Contextual Usage": "active" },
-            currentCatIdx: 0,
-            currentQIdx: 0,
-            correctCount: 0
-        };
-
-        function startApp() {
-            document.getElementById('scr-start').classList.add('hidden');
-            document.getElementById('scr-quiz').classList.remove('hidden');
-            renderQuestion();
+        function createHeart() {
+            const container = document.getElementById('hearts-container');
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            heart.innerHTML = '❤️';
+            heart.style.left = Math.random() * 95 + 'vw'; 
+            const duration = Math.random() * 3 + 5; 
+            heart.style.animationDuration = duration + 's';
+            heart.style.fontSize = (Math.random() * 20 + 55) + 'px';
+            heart.style.opacity = "1"; 
+            container.appendChild(heart);
+            setTimeout(() => heart.remove(), duration * 1000);
         }
+        setInterval(createHeart, 350);
 
-        function renderQuestion() {
-            const cat = CATS[state.currentCatIdx];
-            const lvlName = LEVELS[state.catLevels[cat]];
-            const qData = QUESTIONS[lvlName][cat][state.currentQIdx];
-
-            document.getElementById('cat-label').innerText = cat;
-            document.getElementById('lvl-label').innerText = `Level: ${lvlName}`;
-            document.getElementById('prog-label').innerText = `Q: ${state.currentQIdx + 1}/10`;
-            document.getElementById('q-text').innerText = qData.q;
-
-            const box = document.getElementById('opts-box');
-            box.innerHTML = "";
-            qData.o.forEach((opt, idx) => {
-                const btn = document.createElement('button');
-                btn.className = "opt-btn";
-                btn.innerText = opt;
-                btn.onclick = () => handleAnswer(idx === qData.c);
-                box.appendChild(btn);
-            });
-        }
-
-        function handleAnswer(isCorrect) {
-            if(isCorrect) state.correctCount++;
-            if(state.currentQIdx < 9) {
-                state.currentQIdx++;
-                renderQuestion();
-            } else {
-                finalizeLevel();
-            }
-        }
-
-        function finalizeLevel() {
-            const cat = CATS[state.currentCatIdx];
-            if(state.correctCount >= 7) {
-                if(state.catLevels[cat] < LEVELS.length - 1) {
-                    state.catLevels[cat]++;
+        function handleAnswer(isYes) {
+            const bigContainer = document.getElementById('big-feedback-container');
+            const feedbackText = document.getElementById('feedback');
+            const whiteFeedback = document.getElementById('white-feedback');
+            const mainCard = document.getElementById('main-card');
+            const nextBtn = document.getElementById('next-btn');
+            
+            mainCard.style.opacity = '0';
+            setTimeout(() => {
+                mainCard.classList.add('hidden');
+                bigContainer.classList.remove('hidden');
+                
+                if (isYes) {
+                    if (currentStep === 1) {
+                        feedbackText.innerText = "BEN DE ÇOK AMA ÇOK SEVİYORUMMMMMM";
+                        showNextBtn();
+                    } else if (currentStep === 2) {
+                        feedbackText.classList.add('hidden');
+                        whiteFeedback.classList.remove('hidden');
+                        showNextBtn();
+                    } else if (currentStep === 3) {
+                        let mins = prompt("KAÇ DK SONRA GİREK?");
+                        if(mins) {
+                            // Ekranı temizle ve son mesajı göster (Tekrar başa dönmez)
+                            bigContainer.innerHTML = `
+                                <div class="final-screen">
+                                    <h1 class="text-6xl font-black text-white mb-4 uppercase">${mins} DK SONRA VALODAYIZZZ</h1>
+                                    <p class="text-xl text-gray-400 italic">Mesaj gönderildi!</p>
+                                </div>`;
+                            // Pencere açma işlemi
+                            window.open(`https://wa.me/${yourNumber}?text=Aşkım ${mins} dakika sonra Valo giriyoz!`, '_blank');
+                        }
+                    }
                 } else {
-                    state.catStatus[cat] = "maxed";
+                    nextBtn.classList.add('hidden');
+                    if (currentStep === 1) feedbackText.innerText = "Onaylanmadı düt düt";
+                    else if (currentStep === 2) feedbackText.innerText = "Batu ve aşkı öldühttp";
+                    else if (currentStep === 3) feedbackText.innerText = "Yok yok girek bi girek'e tıklaa";
+
+                    setTimeout(() => {
+                        bigContainer.classList.add('hidden');
+                        mainCard.classList.remove('hidden');
+                        setTimeout(() => { mainCard.style.opacity = '1'; }, 50);
+                    }, 2500);
                 }
-            } else {
-                state.catStatus[cat] = "finished";
-            }
-            state.currentQIdx = 0;
-            state.correctCount = 0;
-            moveToNextAvailable();
+            }, 1000);
         }
 
-        function moveToNextAvailable() {
-            let next = (state.currentCatIdx + 1) % CATS.length;
-            let checkedCount = 0;
-
-            while(state.catStatus[CATS[next]] !== "active" && checkedCount < CATS.length) {
-                next = (next + 1) % CATS.length;
-                checkedCount++;
-            }
-
-            if(Object.values(state.catStatus).every(s => s !== "active")) {
-                showFinalResults();
-            } else {
-                state.currentCatIdx = next;
-                renderQuestion();
-            }
+        function showNextBtn() {
+            const nextBtn = document.getElementById('next-btn');
+            nextBtn.innerText = "DİĞER SORU" + "U".repeat(uCount);
+            nextBtn.classList.remove('hidden');
+            uCount++;
         }
 
-        function showFinalResults() {
-            document.getElementById('scr-quiz').classList.add('hidden');
-            document.getElementById('scr-res').classList.remove('hidden');
-            const list = document.getElementById('res-list');
-            list.innerHTML = "";
+        function nextQuestion() {
+            currentStep++;
+            document.getElementById('big-feedback-container').classList.add('hidden');
+            document.getElementById('white-feedback').classList.add('hidden');
+            document.getElementById('feedback').classList.remove('hidden');
+            const mainCard = document.getElementById('main-card');
+            const qText = document.getElementById('question-text');
+            const buttons = document.getElementById('options-box').children;
 
-            CATS.forEach(cat => {
-                const lvlIdx = state.catLevels[cat];
-                const finalIdx = state.catStatus[cat] === "finished" ? Math.max(0, lvlIdx - 1) : lvlIdx;
-                const finalLvl = LEVELS[finalIdx];
+            mainCard.classList.remove('hidden');
+            mainCard.style.opacity = '1';
 
-                const div = document.createElement('div');
-                div.className = "p-5 bg-slate-800/60 border-l-4 border-indigo-500 rounded-r-2xl";
-                div.innerHTML = `
-                    <p class="text-[10px] font-black uppercase tracking-widest text-indigo-400 mb-1">${cat}</p>
-                    <p class="text-2xl font-bold">${finalLvl} Bilgisi</p>
-                `;
-                list.appendChild(div);
-            });
+            if (currentStep === 2) {
+                qText.innerText = "YARIN MÜSAİTSEN BULUŞALIMMIIII YOKSA AŞK İPTAL Mİİİİ";
+            } else if (currentStep === 3) {
+                qText.innerText = "VALO GİRİOZMUUU";
+                buttons[0].innerText = "GİREKKK";
+                buttons[1].innerText = "Yok";
+            }
         }
     </script>
 </body>
